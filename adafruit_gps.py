@@ -385,9 +385,6 @@ class GPS:
 
         # Remove checksum once validated.
         sentence = sentence[:-3]
-        # Parse out the type of sentence (first string after $ up to comma)
-        # and then grab the rest as data within the sentence.
-        delimiter = sentence.find(",")
         if delimiter == -1:
             return None  # Invalid sentence, no comma after data type.
         data_type = sentence[1:delimiter]
