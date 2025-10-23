@@ -319,6 +319,7 @@ class GPS:
         return self.timestamp_utc
 
     @property
+    @property
     def nmea_sentence(self):
         """Return raw_sentence which is the raw NMEA sentence read from the GPS"""
         return self._raw_sentence
