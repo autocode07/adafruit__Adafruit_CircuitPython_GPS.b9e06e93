@@ -318,11 +318,6 @@ class GPS:
         """Return struct_time object to feed rtc.set_time_source() function"""
         return self.timestamp_utc
 
-    @property
-    def nmea_sentence(self):
-        """Return raw_sentence which is the raw NMEA sentence read from the GPS"""
-        return self._raw_sentence
-
     def read(self, num_bytes):
         """Read up to num_bytes of data from the GPS directly, without parsing.
         Returns a bytearray with up to num_bytes or None if nothing was read"""
@@ -436,50 +431,6 @@ class GPS:
 
         # Parse FAA mode indicator
         self._mode_indicator = data[6]
-
-        return True
-
-    def _parse_rmc(self, data):
-        # RMC - Recommended Minimum Navigation Information
-
-        if data is None or len(data) not in (12, 13):
-            return False  # Unexpected number of params.
-        data = _parse_data({12: _RMC, 13: _RMC_4_1}[len(data)], data)
-        if data is None:
-            self.fix_quality = 0
-            return False  # Params didn't parse
-
-        # UTC time of position and date
-        self._update_timestamp_utc(data[0], data[8])
-
-        # Status Valid(A) or Invalid(V)
-        self.isactivedata = data[1]
-        if data[1].lower() == "a":
-            if self.fix_quality == 0:
-                self.fix_quality = 1
-        else:
-            self.fix_quality = 0
-
-        # Latitude
-        self.latitude = _read_degrees(data, 2, "s")
-
-        # Longitude
-        self.longitude = _read_degrees(data, 4, "w")
-
-        # Speed over ground, knots
-        self.speed_knots = data[6]
-
-        # Track made good, degrees true
-        self.track_angle_deg = data[7]
-
-        # Magnetic variation
-        if data[9] is None or data[10] is None:
-            self._magnetic_variation = None
-        else:
-            self._magnetic_variation = _read_degrees(data, 9, "w")
-
-        # Parse FAA mode indicator
-        self._mode_indicator = data[11]
 
         return True
 
