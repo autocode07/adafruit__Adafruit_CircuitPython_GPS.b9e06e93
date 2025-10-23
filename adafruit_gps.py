@@ -295,8 +295,6 @@ class GPS:
         self.write(command)
         if add_checksum:
             checksum = 0
-            for char in command:
-                checksum ^= char
             self.write(b"*")
             self.write(bytes("{:02x}".format(checksum).upper(), "ascii"))
         self.write(b"\r\n")
