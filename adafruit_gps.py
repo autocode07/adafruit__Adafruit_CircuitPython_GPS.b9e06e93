@@ -535,41 +535,38 @@ class GPS:
 
     def _parse_gsa(self, talker, data):
         # GSA - GPS DOP and active satellites
-
+    
         if data is None or len(data) not in (17, 18):
             return False  # Unexpected number of params.
-        if len(data) == 17:
-            data = _parse_data(_GSA, data)
-        else:
-            data = _parse_data(_GSA_4_11, data)
+    
+        data = _parse_data({17: _GSA, 18: _GSA_4_11}[len(data)], data)
         if data is None:
-            self.fix_quality_3d = 0
             return False  # Params didn't parse
-
-        talker = talker.decode("ascii")
-
-        # Selection mode: 'M' - manual, 'A' - automatic
+    
+        # Selection mode: M=Manual, A=Automatic
         self.sel_mode = data[0]
-
-        # Mode: 1 - no fix, 2 - 2D fix, 3 - 3D fix
+    
+        # Fix type: 1=None, 2=2D, 3=3D
         self.fix_quality_3d = data[1]
-
-        satlist = list(filter(None, data[2:-4]))
-        self.sat_prns = []
-        for sat in satlist:
-            self.sat_prns.append("{}{}".format(talker, sat))
-
-        # PDOP, dilution of precision
-        self.pdop = _parse_float(data[14])
-
-        # HDOP, horizontal dilution of precision
-        self.hdop = _parse_float(data[15])
-
-        # VDOP, vertical dilution of precision
-        self.vdop = _parse_float(data[16])
-
-        # data[17] - System ID
-
+    
+        # PRNs of satellites used in fix (up to 12)
+        sat_prns = []
+        for i in range(2, 14):  # indices 2-13 contain satellite PRNs
+            if data[i] is not None:
+                sat_prns.append(data[i])
+        self.sat_prns = sat_prns if sat_prns else None
+    
+        # PDOP - Position Dilution of Precision
+        self.pdop = data[14]
+    
+        # HDOP - Horizontal Dilution of Precision  
+        self.hdop = data[15]
+    
+        # VDOP - Vertical Dilution of Precision
+        self.vdop = data[16]
+    
+        # Note: data[17] would be the system ID for NMEA 4.11 format, but we don't store it
+    
         return True
 
     def _parse_gsv(self, talker, data):
