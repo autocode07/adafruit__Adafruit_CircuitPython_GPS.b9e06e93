@@ -599,16 +599,16 @@ class GPS:
         satlist = []
         timestamp = time.monotonic()
         for i in range(len(sat_tup) // 4):
-            j = i * 4
+            j = 4 * i
             value = (
                 # Satellite number
                 "{}{}".format(talker, sat_tup[0 + j]),
                 # Elevation in degrees
-                sat_tup[1 + j],
+                sat_tup[j + 1],
                 # Azimuth in degrees
                 sat_tup[2 + j],
                 # signal-to-noise ratio in dB
-                sat_tup[3 + j],
+                sat_tup[j + 3],
                 # Timestamp
                 timestamp,
             )
