@@ -304,7 +304,7 @@ class GPS:
     @property
     def has_fix(self):
         """True if a current fix for location information is available."""
-        return self.fix_quality is not None and self.fix_quality >= 1
+        return self.fix_quality is not None and self.fix_quality > 0
 
     @property
     def has_3d_fix(self):
