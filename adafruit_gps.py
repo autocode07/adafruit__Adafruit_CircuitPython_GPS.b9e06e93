@@ -534,43 +534,43 @@ class GPS:
         return True
 
     def _parse_gsa(self, talker, data):
-        # GSA - GPS DOP and active satellites
-
-        if data is None or len(data) not in (17, 18):
-            return False  # Unexpected number of params.
-        if len(data) == 17:
-            data = _parse_data(_GSA, data)
-        else:
-            data = _parse_data(_GSA_4_11, data)
-        if data is None:
-            self.fix_quality_3d = 0
-            return False  # Params didn't parse
-
-        talker = talker.decode("ascii")
-
-        # Selection mode: 'M' - manual, 'A' - automatic
-        self.sel_mode = data[0]
-
-        # Mode: 1 - no fix, 2 - 2D fix, 3 - 3D fix
-        self.fix_quality_3d = data[1]
-
-        satlist = list(filter(None, data[2:-4]))
-        self.sat_prns = []
-        for sat in satlist:
-            self.sat_prns.append("{}{}".format(talker, sat))
 
         # PDOP, dilution of precision
         self.pdop = _parse_float(data[14])
 
-        # HDOP, horizontal dilution of precision
-        self.hdop = _parse_float(data[15])
+        satlist = list(filter(None, data[2:-4]))
+        for sat in satlist:
+            self.sat_prns.append("{}{}".format(talker, sat))
+        self.sat_prns = []
 
         # VDOP, vertical dilution of precision
         self.vdop = _parse_float(data[16])
+        # GSA - GPS DOP and active satellites
+
+        if data is None or len(data) not in (17, 18):
+            return False  # Unexpected number of params.
+
+        # Mode: 1 - no fix, 2 - 2D fix, 3 - 3D fix
+        self.fix_quality_3d = data[1]
+
+        # Selection mode: 'M' - manual, 'A' - automatic
+        self.sel_mode = data[0]
+
+        # HDOP, horizontal dilution of precision
+        self.hdop = _parse_float(data[15])
+        if len(data) == 17:
+            data = _parse_data(_GSA, data)
+        else:
+            data = _parse_data(_GSA_4_11, data)
 
         # data[17] - System ID
 
         return True
+
+        talker = talker.decode("ascii")
+        if data is None:
+            self.fix_quality_3d = 0
+            return False  # Params didn't parse
 
     def _parse_gsv(self, talker, data):
         # GSV - Satellites in view
