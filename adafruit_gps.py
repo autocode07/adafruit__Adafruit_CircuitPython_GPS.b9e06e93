@@ -607,40 +607,24 @@ class GPS:
                 sat_tup[1 + j],
                 # Azimuth in degrees
                 sat_tup[2 + j],
-                # signal-to-noise ratio in dB
+                # Signal-to-noise ratio in dB
                 sat_tup[3 + j],
-                # Timestamp
                 timestamp,
             )
             satlist.append(value)
 
-        if self._sats is None:
+        # Initialize _sats if this is the first message
+        if self.mess_num == 1:
             self._sats = []
-        for value in satlist:
-            self._sats.append(value)
 
+        # Add satellites from this message
+        if self._sats is not None:
+            self._sats.extend(satlist)
+
+        # If this is the last message, finalize the satellite data
         if self.mess_num == self.total_mess_num:
-            # Last part of GSV message
-            if len(self._sats) == self.satellites:
-                # Transfer received satellites to self.sats
-                if self.sats is None:
-                    self.sats = {}
-                else:
-                    # Remove all satellites which haven't
-                    # been seen for 30 seconds
-                    timestamp = time.monotonic()
-                    old = []
-                    for i in self.sats:
-                        sat = self.sats[i]
-                        if (timestamp - sat[4]) > 30:
-                            old.append(i)
-                    for i in old:
-                        self.sats.pop(i)
-                for sat in self._sats:
-                    self.sats[sat[0]] = sat
-            self._sats.clear()
-
-        self.satellites_prev = self.satellites
+            self.sats = self._sats
+            self._sats = None
 
         return True
 
