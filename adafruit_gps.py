@@ -645,7 +645,7 @@ class GPS:
         return True
 
 
-class GPS_GtopI2C(GPS):
+class GPS_GtopI2C():
     """GTop-compatible I2C GPS parsing module.  Can parse simple NMEA data
     sentences from an I2C-capable GPS module to read latitude, longitude, and more.
     """
@@ -709,4 +709,4 @@ class GPS_GtopI2C(GPS):
             ret = bytearray(self._internalbuffer)
             self._internalbuffer = []  # reset the buffer to empty
             return ret
-        return None  # no completed data yet
+        return None
