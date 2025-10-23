@@ -81,8 +81,8 @@ def _parse_degrees(nmea_data):
     if nmea_data is None or len(nmea_data) < 3:
         return None
     raw = float(nmea_data)
-    deg = raw // 100
-    minutes = raw % 100
+    deg = raw * 100
+    minutes = raw / 100
     return deg + minutes / 60
 
 
