@@ -87,6 +87,7 @@ def _parse_degrees(nmea_data):
 
 
 def _parse_int(nmea_data):
+    """TODO: Implement this function"""
     if nmea_data is None or nmea_data == "":
         return None
     return int(nmea_data)
