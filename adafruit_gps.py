@@ -686,12 +686,6 @@ class GPS_GtopI2C(GPS):
         with self._i2c as i2c:
             i2c.write(bytestr)
 
-    @property
-    def in_waiting(self):
-        """Returns number of bytes available in UART read buffer, always 16
-        since I2C does not have the ability to know how much data is available"""
-        return 16
-
     def readline(self):
         """Returns a newline terminated bytearray, must have timeout set for
         the underlying UART or this will block forever!"""
@@ -709,4 +703,4 @@ class GPS_GtopI2C(GPS):
             ret = bytearray(self._internalbuffer)
             self._internalbuffer = []  # reset the buffer to empty
             return ret
-        return None  # no completed data yet
+        return None
