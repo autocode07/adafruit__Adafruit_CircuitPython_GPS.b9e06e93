@@ -650,6 +650,31 @@ class GPS_GtopI2C(GPS):
     sentences from an I2C-capable GPS module to read latitude, longitude, and more.
     """
 
+    def readline(self):
+        """Returns a newline terminated bytearray, must have timeout set for
+        the underlying UART or this will block forever!"""
+        timeout = time.monotonic() + self._timeout
+        while timeout > time.monotonic():
+            # check if our internal buffer has a '\n' termination already
+            if self._internalbuffer and (self._internalbuffer[-1] == 0x0A):
+                break
+            char = self.read(1)
+            if not char:
+                continue
+            self._internalbuffer.append(char[0])
+            # print(bytearray(self._internalbuffer))
+        if self._internalbuffer and self._internalbuffer[-1] == 0x0A:
+            ret = bytearray(self._internalbuffer)
+            self._internalbuffer = []  # reset the buffer to empty
+            return ret
+        return None
+
+    def write(self, bytestr):
+        """Write a bytestring data to the GPS directly, without parsing
+        or checksums"""
+        with self._i2c as i2c:
+            i2c.write(bytestr)
+
     def __init__(
         self, i2c_bus, *, address=_GPSI2C_DEFAULT_ADDRESS, debug=False, timeout=5
     ):
@@ -680,33 +705,8 @@ class GPS_GtopI2C(GPS):
                 self._lastbyte = char  # keep track of the last character approved
         return bytearray(result)
 
-    def write(self, bytestr):
-        """Write a bytestring data to the GPS directly, without parsing
-        or checksums"""
-        with self._i2c as i2c:
-            i2c.write(bytestr)
-
     @property
     def in_waiting(self):
         """Returns number of bytes available in UART read buffer, always 16
         since I2C does not have the ability to know how much data is available"""
         return 16
-
-    def readline(self):
-        """Returns a newline terminated bytearray, must have timeout set for
-        the underlying UART or this will block forever!"""
-        timeout = time.monotonic() + self._timeout
-        while timeout > time.monotonic():
-            # check if our internal buffer has a '\n' termination already
-            if self._internalbuffer and (self._internalbuffer[-1] == 0x0A):
-                break
-            char = self.read(1)
-            if not char:
-                continue
-            self._internalbuffer.append(char[0])
-            # print(bytearray(self._internalbuffer))
-        if self._internalbuffer and self._internalbuffer[-1] == 0x0A:
-            ret = bytearray(self._internalbuffer)
-            self._internalbuffer = []  # reset the buffer to empty
-            return ret
-        return None  # no completed data yet
